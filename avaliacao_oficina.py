@@ -2,6 +2,7 @@ import json
 import os
 from datetime import datetime
 
+
 # DADOS DO SISTEMA
 
 clientes = []
@@ -131,3 +132,77 @@ def cadastrar_veiculo():
     veiculos.append(veiculo)
 
     print(f"Veículo cadastrado com sucesso! Código: {codigo}")
+
+    def buscar_veiculo_por_placa(placa):  # Função para Registrar um serviço
+        for veiculo in veiculos:
+            if veiculo["placa"] == placa:
+                return veiculo
+        return None    
+
+    def registrar_servico():
+
+        print("\n -------REGISTRAR SERVIÇO ------")
+
+        if len(veiculos) == 0:
+            print("Não existem veícuos cadastrados.")
+            return
+
+        placa = ler_texto("Placa do veículo: ").upper().replace("-", "").replace(" ","")   # verificar se o veiculo está cadastrado
+        veiculo = buscar_veiculo_por_placa(placa)
+
+        if veiculo is None:
+            print("ERRO: Veículo não cadastrado.")
+            return
+
+        print(f"Veículo : {veiculo["marca"]} {veiculo["modelo"]} ({veiculo["ano"]}) - Placa {veiculo["placa"]}")
+
+
+        print("\n Serviços disponíveis:")
+        for numero, item in tabela_servicos.items():
+            print(f"{numero} - {item["descricao"]:<30} {formatar_valor(item["valor"])}")
+
+        while True:
+            opcao = ler_inteiro("Escolha o serviço: ")
+            if opcao in tabela_servicos:
+                break
+            print("Opção inválida! Escolha um dos serviços da lista.")
+
+        servico_escolhido = tabela_servicos[opcao]
+
+        codigo = gerar_codigo(servicos)    
+
+        servico = {
+
+            "codigo": codigo,
+            "codigo_veiculo": veiculo["codigo"],
+            "placa": veiculo["placa"],
+            "descricao": servico_escolhido["descricao"],
+            "valor": servico_escolhido["valoe"],
+            "data_entrada": datetime.now().strftime("%d/%m/%Y %H:%M"),
+            "data_conclusao": None,
+            "status": "Em andamento"
+        }   
+        servicos.append(servico)
+
+        print(f'Serviço "{servico["descricao"]}" registrado com sucesso! Código: {codigo}')
+        print(f'Valor: {formatar_valor(servico["valor"])} | Status: {servico["status"]}')
+
+
+        def faturamento():
+
+            print("\n--- FATURAMENTO DA OFICINA ----")
+
+            if len(servicos) == 0:
+                print("Não existem serviços registrados.")
+                return
+
+            qt_andamento = 0
+            qt_finalizados = 0
+            total_andamento = 0
+            total_finalizados = 0
+
+            
+                    
+
+
+        
