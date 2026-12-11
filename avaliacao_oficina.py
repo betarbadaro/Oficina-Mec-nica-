@@ -53,25 +53,26 @@ def cadastrar_cliente():
     print("---- CADASTRO DE CLIENTE ----")
     nome = ler_texto("Nome completo:")
     cpf = ler_texto("CPF:")
+    telefone = ler_texto("Telefone: ")
 
-# verificar CPF duplicado
-for cliente in clientes:
-    if cliente("cpf") == cpf:
-        print("Erro. CPF ja cadastrado")
-        return
+    # verificar CPF duplicado
+    for cliente in clientes:
+        if cliente["cpf"] == cpf:
+            print("Erro. CPF ja cadastrado")
+            return
 
-codigo = gerar_codigo(clientes)
+    codigo = gerar_codigo(clientes)
 
-cliente = {
+    cliente = {
         "codigo": codigo,
         "nome": nome,
         "telefone": telefone,
         "cpf": cpf
     }
 
-clientes.append(cliente)
+    clientes.append(cliente)
 
-print(f"Cliente cadastrado com sucesso! Código: {codigo}")
+    print(f"Cliente cadastrado com sucesso! Código: {codigo}")
 
 # CADASTRO DE VEÍCULOS
 
@@ -198,8 +199,26 @@ def cadastrar_veiculo():
 
             qt_andamento = 0
             qt_finalizados = 0
-            total_andamento = 0
-            total_finalizados = 0
+            total_andamento = 0.0
+            total_finalizados = 0.0
+
+            for servico in servicos:
+                if servico["status"] == "Finalizado":
+                    qt_finalizados += 1
+                    total_finalizados += servico["valor"]
+                else:
+                    qt_andamento += 1
+                    total_andamento += servico["valor"]  
+
+            print(f"Total de serviços registrados:       {len(servicos)}")
+            print(f"Serviços em andamento:               {qt_andamento}")
+            print(f"Serviços finalizados:                {qt_finalizados}")
+            print("-" * 40)
+            print(f"Valor dos serviços finalizados:      {formatar_valor(total_finalizados)}")
+            print(f"Valor dos serviços em andamento:     {formatar_valor(total_andamento)}")
+            print("-" * 40)
+  
+            print(f"FATURAMENTO GERAL (recebido):        {formatar_valor(total_finalizados)}")          
 
             
                     
