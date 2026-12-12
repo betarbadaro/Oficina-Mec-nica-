@@ -219,3 +219,76 @@ def faturamento():
     print("-" * 40)
 
     print(f"FATURAMENTO GERAL (recebido):        {formatar_valor(total_finalizados)}")
+
+def consultar_servicos():
+    print("\n---- CONSULTAR SERVIÇOS ----")
+
+    if len(servicos) == 0:
+        print("Não existem serviços registrados!")
+        return
+
+    placa = ler_texto("Placa do veículo: ").upper().replace("-", "").replace(" ", "")
+
+    veiculo = buscar_veiculo_por_placa(placa)
+
+    if veiculo is None:
+        print("Veículo não encontrado!")
+        return
+
+    print("\n---- DADOS DO VEÍCULO ----")
+    print(f"Marca/Modelo: {veiculo['marca']} {veiculo['modelo']}")
+    print(f"Ano: {veiculo['ano']}")
+    print(f"Placa: {veiculo['placa']}")
+
+    cliente_responsavel = None
+    for cliente in clientes:
+        if cliente["codigo"] == veiculo["codigo_cliente"]:
+            cliente_responsavel = cliente
+            break
+
+    if cliente_responsavel is not None:
+        print(f"Cliente: {cliente_responsavel['nome']}")
+
+    servicos_do_veiculo = [s for s in servicos if s["codigo_veiculo"] == veiculo["codigo"]]
+
+    if len(servicos_do_veiculo) == 0:
+        print("\nEste veículo não possui serviços registrados.")
+        return
+
+    print("\n---- SERVIÇOS ----")
+    for servico in servicos_do_veiculo:
+        print(f"Código: {servico['codigo']}")
+        print(f"Descrição: {servico['descricao']}")
+        print(f"Data de entrada: {servico['data_entrada']}")
+        print(f"Valor: {formatar_valor(servico['valor'])}")
+        print(f"Situação: {servico['status']}")
+        print("-" * 30)
+
+
+def finalizar_servico():
+    print("\n---- FINALIZAR SERVIÇO ----")
+
+    if len(servicos) == 0:
+        print("Não existem serviços registrados!")
+        return
+
+    codigo = ler_inteiro("Código do serviço: ")
+
+    servico_encontrado = None
+    for servico in servicos:
+        if servico["codigo"] == codigo:
+            servico_encontrado = servico
+            break
+
+    if servico_encontrado is None:
+        print("Serviço não encontrado!")
+        return
+
+    if servico_encontrado["status"] == "Finalizado":
+        print("Este serviço já está finalizado!")
+        return
+
+    servico_encontrado["status"] = "Finalizado"
+    servico_encontrado["data_conclusao"] = datetime.now().strftime("%d/%m/%Y %H:%M")
+
+    print("Serviço finalizado com sucesso!")
