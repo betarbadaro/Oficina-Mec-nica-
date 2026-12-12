@@ -188,6 +188,27 @@ def registrar_servico():
     print(f'Serviço "{servico["descricao"]}" registrado com sucesso! Código: {codigo}')
     print(f'Valor: {formatar_valor(servico["valor"])} | Status: {servico["status"]}')
 
+# Listar veiculos
+def listar_veiculos():
+    print("Lista de veiculos")
+
+   if len(veiculos)==0:   
+        print("Não existem veículos cadastrados!")
+        return
+
+    for veiculo in veiculos:
+        cliente_nome = "Não encontrado"
+
+        for cliente in clientes:
+            if cliente["codigo"]== veiculo["codigo_cliente"]:
+                 cliente_nome = cliente["nome"]
+                 break
+    print("Código:", veiculo["codigo"])
+    print("Proprietário:", cliente_nome)
+    print("Marca:", veiculo["marca"])
+    print("Modelo:", veiculo["modelo"])
+    print("Ano:", veiculo["ano"])
+    print("Placa:", veiculo["placa"])
 
 def faturamento():
 
@@ -292,3 +313,45 @@ def finalizar_servico():
     servico_encontrado["data_conclusao"] = datetime.now().strftime("%d/%m/%Y %H:%M")
 
     print("Serviço finalizado com sucesso!")
+
+# Menu principal
+def main():
+    while True:
+        print("\n=====OFICINA MECANICA=====")
+        print("1-Cadastro de cliente")
+        print("2-Cadastro de veículo")
+        print("3-Registrar Serviço")
+        print("4-Listar Veículos")
+        print("5-Consultar Serviços")
+        print("6-Finalizar Serviço")
+        print("7-Faturamento")
+        print("8-Sair do Programa!")
+
+        try:
+            opcao = int(input("Escolha uma opção:"))
+
+            if opcao == 1:
+                cadastrar_cliente()
+            elif opcao == 2:
+                cadastrar_veiculo()
+            elif opcao == 3:
+                registrar_servico()
+            elif opcao==4:
+                listar_veiculos()
+            elif opcao==5:
+                consultar_servicos()
+            elif opcao==6:
+                finalizar_servicos()
+            elif opcao==7:
+                faturamento()
+            elif opcao == 8:
+                sair()
+                break
+            else:
+                print("Opção inválida")   
+        except ValueError:
+            print("Digite uma opção valida:")
+
+if __name__ == "__main__":
+    main()
+
