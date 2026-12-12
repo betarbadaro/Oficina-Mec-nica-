@@ -192,7 +192,7 @@ def registrar_servico():
 def listar_veiculos():
     print("Lista de veiculos")
 
-   if len(veiculos)==0:   
+    if len(veiculos)==0:   
         print("Não existem veículos cadastrados!")
         return
 
@@ -203,12 +203,12 @@ def listar_veiculos():
             if cliente["codigo"]== veiculo["codigo_cliente"]:
                  cliente_nome = cliente["nome"]
                  break
-    print("Código:", veiculo["codigo"])
-    print("Proprietário:", cliente_nome)
-    print("Marca:", veiculo["marca"])
-    print("Modelo:", veiculo["modelo"])
-    print("Ano:", veiculo["ano"])
-    print("Placa:", veiculo["placa"])
+        print("Código:", veiculo["codigo"])
+        print("Proprietário:", cliente_nome)
+        print("Marca:", veiculo["marca"])
+        print("Modelo:", veiculo["modelo"])
+        print("Ano:", veiculo["ano"])
+        print("Placa:", veiculo["placa"])
 
 def faturamento():
 
@@ -314,6 +314,23 @@ def finalizar_servico():
 
     print("Serviço finalizado com sucesso!")
 
+def popular_dados():
+
+    with open("dados_teste.json", "r", encoding="utf-8") as arquivo:# função with abre e fecha o arquivo
+
+        texto = arquivo.read() # lê o texto
+    dados = json.loads(texto) # transforma o texto em dicionario
+
+    for cliente in dados ["clientes"]:
+        clientes.append(cliente)
+
+    for veiculo in dados["veiculos"]:
+        veiculos.append(veiculo)
+
+    for servico in dados["servicos"]:
+        servicos.append(servico)
+    print("Dados teste carregados!")             
+
 # Menu principal
 def main():
     while True:
@@ -325,7 +342,7 @@ def main():
         print("5-Consultar Serviços")
         print("6-Finalizar Serviço")
         print("7-Faturamento")
-        print("8-Sair do Programa!")
+        print("0-Sair do Programa!")
 
         try:
             opcao = int(input("Escolha uma opção:"))
@@ -341,11 +358,11 @@ def main():
             elif opcao==5:
                 consultar_servicos()
             elif opcao==6:
-                finalizar_servicos()
+                finalizar_servico()
             elif opcao==7:
                 faturamento()
-            elif opcao == 8:
-                sair()
+            elif opcao == 0:
+                print("Saindo do programa!")
                 break
             else:
                 print("Opção inválida")   
@@ -353,5 +370,6 @@ def main():
             print("Digite uma opção valida:")
 
 if __name__ == "__main__":
+    popular_dados()
     main()
 

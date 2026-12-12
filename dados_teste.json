@@ -1,0 +1,25 @@
+{
+    "clientes": [
+        {"codigo": 1, "nome": "João Silva", "telefone": "21999990001", "cpf": "11111111111"},
+        {"codigo": 2, "nome": "Maria Souza", "telefone": "21999990002", "cpf": "22222222222"},
+        {"codigo": 3, "nome": "Carlos Oliveira", "telefone": "21999990003", "cpf": "33333333333"},
+        {"codigo": 4, "nome": "Fernanda Lima", "telefone": "21999990004", "cpf": "44444444444"},
+        {"codigo": 5, "nome": "Ricardo Alves", "telefone": "21999990005", "cpf": "55555555555"}
+    ],
+    "veiculos": [
+        {"codigo": 1, "codigo_cliente": 1, "marca": "Fiat", "modelo": "Uno", "ano": 2015, "placa": "ABC1234"},
+        {"codigo": 2, "codigo_cliente": 1, "marca": "Volkswagen", "modelo": "Gol", "ano": 2018, "placa": "DEF5678"},
+        {"codigo": 3, "codigo_cliente": 2, "marca": "Honda", "modelo": "Civic", "ano": 2020, "placa": "GHI9012"},
+        {"codigo": 4, "codigo_cliente": 3, "marca": "Chevrolet", "modelo": "Onix", "ano": 2022, "placa": "JKL3M45"},
+        {"codigo": 5, "codigo_cliente": 4, "marca": "Toyota", "modelo": "Corolla", "ano": 2021, "placa": "NOP6Q78"},
+        {"codigo": 6, "codigo_cliente": 5, "marca": "Hyundai", "modelo": "HB20", "ano": 2019, "placa": "RST9U01"}
+    ],
+    "servicos": [
+        {"codigo": 1, "codigo_veiculo": 1, "placa": "ABC1234", "descricao": "Troca de óleo", "valor": 180.00, "data_entrada": "01/12/2026 09:00", "data_conclusao": "01/12/2026 11:00", "status": "Finalizado"},
+        {"codigo": 2, "codigo_veiculo": 1, "placa": "ABC1234", "descricao": "Alinhamento", "valor": 100.00, "data_entrada": "01/12/2026 11:00", "data_conclusao": "01/12/2026 12:00", "status": "Finalizado"},
+        {"codigo": 3, "codigo_veiculo": 3, "placa": "GHI9012", "descricao": "Revisão completa", "valor": 450.00, "data_entrada": "03/12/2026 08:30", "data_conclusao": "04/12/2026 17:00", "status": "Finalizado"},
+        {"codigo": 4, "codigo_veiculo": 4, "placa": "JKL3M45", "descricao": "Balanceamento", "valor": 80.00, "data_entrada": "09/12/2026 10:00", "data_conclusao": null, "status": "Em andamento"},
+        {"codigo": 5, "codigo_veiculo": 5, "placa": "NOP6Q78", "descricao": "Troca de pastilhas de freio", "valor": 250.00, "data_entrada": "10/12/2026 14:00", "data_conclusao": null, "status": "Em andamento"},
+        {"codigo": 6, "codigo_veiculo": 1, "placa": "ABC1234", "descricao": "Diagnóstico eletrônico", "valor": 120.00, "data_entrada": "11/12/2026 09:15", "data_conclusao": null, "status": "Em andamento"}
+    ]
+}
