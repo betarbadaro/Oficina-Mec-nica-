@@ -61,6 +61,9 @@ def cadastrar_cliente():
             print("Erro. CPF ja cadastrado")
             return
 
+
+            
+
     codigo = gerar_codigo(clientes)
 
     cliente = {
