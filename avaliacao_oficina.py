@@ -373,11 +373,6 @@ def main():
             print("Digite uma opção valida:")
 
 # Exportação e Importação:
-if __name__ == "__main__":
-    popular_dados()
-    import csv
-
-
 def _garantir_extensao(nome_arquivo, extensao):
     nome_arquivo = nome_arquivo.strip()
     if not nome_arquivo.lower().endswith(extensao.lower()):
@@ -387,7 +382,6 @@ def _garantir_extensao(nome_arquivo, extensao):
 
 def exportar_dados_json():
     print("\n---- EXPORTAR DADOS (JSON) ----")
-
     nome_digitado = input("Nome do arquivo (Enter para 'oficina_dados.json'): ").strip()
     caminho = _garantir_extensao(nome_digitado if nome_digitado else "oficina_dados.json", ".json")
 
@@ -407,94 +401,157 @@ def exportar_dados_json():
 
 def _importar_json(caminho):
     with open(caminho, "r", encoding="utf-8") as arquivo:
-        texto = arquivo.read()
-
-    dados = json.loads(texto)
+        dados = json.load(arquivo)
 
     if not isinstance(dados, dict):
         print("Formato JSON inválido!")
         return
 
+    mapa_clientes = {}
+    mapa_veiculos = {}
+    importados_c = importados_v = importados_s = 0
+
     for cliente in dados.get("clientes", []):
-        novo_cliente = {
-            "codigo": gerar_codigo(clientes),
-            "nome": cliente["nome"],
-            "telefone": cliente["telefone"],
-            "cpf": cliente["cpf"]
-        }
-        clientes.append(novo_cliente)
+        cpf = str(cliente["cpf"]).strip()
+        existente = next((c for c in clientes if c["cpf"] == cpf), None)
+        cod_antigo = cliente.get("codigo")
+
+        if existente:
+            if cod_antigo is not None:
+                mapa_clientes[cod_antigo] = existente["codigo"]
+            continue
+
+        novo_cod = gerar_codigo(clientes)
+        clientes.append({
+            "codigo": novo_cod,
+            "nome": str(cliente["nome"]).strip(),
+            "telefone": str(cliente["telefone"]).strip(),
+            "cpf": cpf
+        })
+        if cod_antigo is not None:
+            mapa_clientes[cod_antigo] = novo_cod
+        importados_c += 1
 
     for veiculo in dados.get("veiculos", []):
-        novo_veiculo = {
-            "codigo": gerar_codigo(veiculos),
-            "codigo_cliente": int(veiculo["codigo_cliente"]),
-            "marca": veiculo["marca"],
-            "modelo": veiculo["modelo"],
+        placa = str(veiculo["placa"]).upper().replace("-", "").replace(" ", "")
+        existente = buscar_veiculo_por_placa(placa)
+        cod_antigo = veiculo.get("codigo")
+
+        if existente:
+            if cod_antigo is not None:
+                mapa_veiculos[cod_antigo] = existente["codigo"]
+            continue
+
+        cod_cliente_orig = int(veiculo["codigo_cliente"])
+        cod_cliente_final = mapa_clientes.get(cod_cliente_orig, cod_cliente_orig)
+
+        if not any(c["codigo"] == cod_cliente_final for c in clientes):
+            continue
+
+        novo_cod = gerar_codigo(veiculos)
+        veiculos.append({
+            "codigo": novo_cod,
+            "codigo_cliente": cod_cliente_final,
+            "marca": str(veiculo["marca"]).strip(),
+            "modelo": str(veiculo["modelo"]).strip(),
             "ano": int(veiculo["ano"]),
-            "placa": str(veiculo["placa"]).upper().replace("-", "").replace(" ", "")
-        }
-        veiculos.append(novo_veiculo)
+            "placa": placa
+        })
+        if cod_antigo is not None:
+            mapa_veiculos[cod_antigo] = novo_cod
+        importados_v += 1
 
     for servico in dados.get("servicos", []):
-        novo_servico = {
+        placa = str(servico.get("placa", "")).upper().replace("-", "").replace(" ", "")
+        veiculo = buscar_veiculo_por_placa(placa) if placa else None
+
+        if veiculo is None and "codigo_veiculo" in servico:
+            cod_v_orig = int(servico["codigo_veiculo"])
+            cod_v_final = mapa_veiculos.get(cod_v_orig, cod_v_orig)
+            veiculo = next((v for v in veiculos if v["codigo"] == cod_v_final), None)
+
+        if veiculo is None:
+            continue
+
+        servicos.append({
             "codigo": gerar_codigo(servicos),
-            "codigo_veiculo": int(servico["codigo_veiculo"]),
-            "placa": str(servico["placa"]).upper().replace("-", "").replace(" ", ""),
-            "descricao": servico["descricao"],
+            "codigo_veiculo": veiculo["codigo"],
+            "placa": veiculo["placa"],
+            "descricao": str(servico["descricao"]).strip(),
             "valor": float(servico["valor"]),
             "data_entrada": servico.get("data_entrada") or datetime.now().strftime("%d/%m/%Y %H:%M"),
             "data_conclusao": servico.get("data_conclusao"),
             "status": servico.get("status", "Em andamento")
-        }
-        servicos.append(novo_servico)
+        })
+        importados_s += 1
 
-    print("Dados importados do JSON com sucesso!")
+    print(f"Importação JSON concluída! ({importados_c} clientes, {importados_v} veículos, {importados_s} serviços)")
 
 
 def _importar_csv(caminho, tipo_dado):
-    with open(caminho, "r", encoding="utf-8", newline="") as arquivo:
-        leitor = csv.DictReader(arquivo)
+    with open(caminho, "r", encoding="utf-8-sig", newline="") as arquivo:
+        amostra = arquivo.read(1024)
+        arquivo.seek(0)
+        delimitador = ";" if amostra.count(";") > amostra.count(",") else ","
+        leitor = csv.DictReader(arquivo, delimiter=delimitador)
 
         if leitor.fieldnames is None:
             print("Arquivo CSV vazio ou inválido!")
             return
 
+        total_importados = 0
+
         for linha in leitor:
             if tipo_dado == "clientes":
-                cliente = {
+                cpf = linha["cpf"].strip()
+                if any(c["cpf"] == cpf for c in clientes):
+                    continue
+                clientes.append({
                     "codigo": gerar_codigo(clientes),
                     "nome": linha["nome"].strip(),
                     "telefone": linha["telefone"].strip(),
-                    "cpf": linha["cpf"].strip()
-                }
-                clientes.append(cliente)
+                    "cpf": cpf
+                })
+                total_importados += 1
 
             elif tipo_dado == "veiculos":
-                veiculo = {
+                placa = linha["placa"].upper().replace("-", "").replace(" ", "")
+                cod_cliente = int(linha["codigo_cliente"])
+                if buscar_veiculo_por_placa(placa) is not None or not any(c["codigo"] == cod_cliente for c in clientes):
+                    continue
+                veiculos.append({
                     "codigo": gerar_codigo(veiculos),
-                    "codigo_cliente": int(linha["codigo_cliente"]),
+                    "codigo_cliente": cod_cliente,
                     "marca": linha["marca"].strip(),
                     "modelo": linha["modelo"].strip(),
                     "ano": int(linha["ano"]),
-                    "placa": linha["placa"].upper().replace("-", "").replace(" ", "")
-                }
-                veiculos.append(veiculo)
+                    "placa": placa
+                })
+                total_importados += 1
 
             elif tipo_dado == "servicos":
+                placa = linha.get("placa", "").upper().replace("-", "").replace(" ", "")
+                veiculo = buscar_veiculo_por_placa(placa) if placa else None
+                if veiculo is None and "codigo_veiculo" in linha and linha["codigo_veiculo"].strip():
+                    cod_v = int(linha["codigo_veiculo"])
+                    veiculo = next((v for v in veiculos if v["codigo"] == cod_v), None)
+                if veiculo is None:
+                    continue
+
                 data_conclusao = linha.get("data_conclusao", "").strip()
-                servico = {
+                servicos.append({
                     "codigo": gerar_codigo(servicos),
-                    "codigo_veiculo": int(linha["codigo_veiculo"]),
-                    "placa": linha["placa"].upper().replace("-", "").replace(" ", ""),
+                    "codigo_veiculo": veiculo["codigo"],
+                    "placa": veiculo["placa"],
                     "descricao": linha["descricao"].strip(),
                     "valor": float(str(linha["valor"]).replace(",", ".")),
-                    "data_entrada": linha.get("data_entrada") or datetime.now().strftime("%d/%m/%Y %H:%M"),
+                    "data_entrada": linha.get("data_entrada", "").strip() or datetime.now().strftime("%d/%m/%Y %H:%M"),
                     "data_conclusao": data_conclusao if data_conclusao else None,
-                    "status": linha.get("status") or "Em andamento"
-                }
-                servicos.append(servico)
+                    "status": linha.get("status", "").strip() or "Em andamento"
+                })
+                total_importados += 1
 
-    print(f"Dados de {tipo_dado} importados do CSV com sucesso!")
+    print(f"{total_importados} registro(s) de {tipo_dado} importado(s) do CSV com sucesso!")
 
 
 def importar_dados():
@@ -551,21 +608,27 @@ def exportacao_importacao():
             break
         else:
             print("Opção inválida!")
+
+
+# ==========================================
+# MENU PRINCIPAL E INICIALIZAÇÃO
+# ==========================================
+
 def main():
     while True:
-        print("\n=====OFICINA MECANICA=====")
-        print("1-Cadastro de cliente")
-        print("2-Cadastro de veículo")
-        print("3-Registrar Serviço")
-        print("4-Listar Veículos")
-        print("5-Consultar Serviços")
-        print("6-Finalizar Serviço")
-        print("7-Faturamento")
-        print("9-Exportação e Importação")
-        print("0-Sair do Programa!")
+        print("\n===== OFICINA MECÂNICA =====")
+        print("1 - Cadastro de Cliente")
+        print("2 - Cadastro de Veículo")
+        print("3 - Registrar Serviço")
+        print("4 - Listar Veículos")
+        print("5 - Consultar Serviços")
+        print("6 - Finalizar Serviço")
+        print("7 - Faturamento")
+        print("9 - Exportação e Importação")
+        print("0 - Sair do Programa")
 
         try:
-            opcao = int(input("Escolha uma opção:"))
+            opcao = int(input("Escolha uma opção: "))
 
             if opcao == 1:
                 cadastrar_cliente()
@@ -587,7 +650,12 @@ def main():
                 print("Saindo do programa!")
                 break
             else:
-                print("Opção inválida")
+                print("Opção inválida!")
         except ValueError:
-            print("Digite uma opção valida:")
+            print("Digite uma opção válida!")
 
+
+if __name__ == "__main__":
+    if os.path.exists("dados_teste.json"):
+        popular_dados()
+    main()
