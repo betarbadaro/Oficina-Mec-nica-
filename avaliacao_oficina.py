@@ -372,7 +372,222 @@ def main():
         except ValueError:
             print("Digite uma opção valida:")
 
+# Exportação e Importação:
 if __name__ == "__main__":
     popular_dados()
-    main()
+    import csv
+
+
+def _garantir_extensao(nome_arquivo, extensao):
+    nome_arquivo = nome_arquivo.strip()
+    if not nome_arquivo.lower().endswith(extensao.lower()):
+        return f"{nome_arquivo}{extensao}"
+    return nome_arquivo
+
+
+def exportar_dados_json():
+    print("\n---- EXPORTAR DADOS (JSON) ----")
+
+    nome_digitado = input("Nome do arquivo (Enter para 'oficina_dados.json'): ").strip()
+    caminho = _garantir_extensao(nome_digitado if nome_digitado else "oficina_dados.json", ".json")
+
+    dados = {
+        "clientes": clientes,
+        "veiculos": veiculos,
+        "servicos": servicos
+    }
+
+    try:
+        with open(caminho, "w", encoding="utf-8") as arquivo:
+            json.dump(dados, arquivo, ensure_ascii=False, indent=4)
+        print(f"Dados exportados com sucesso para '{caminho}'!")
+    except OSError as erro:
+        print(f"Erro ao salvar o arquivo: {erro}")
+
+
+def _importar_json(caminho):
+    with open(caminho, "r", encoding="utf-8") as arquivo:
+        texto = arquivo.read()
+
+    dados = json.loads(texto)
+
+    if not isinstance(dados, dict):
+        print("Formato JSON inválido!")
+        return
+
+    for cliente in dados.get("clientes", []):
+        novo_cliente = {
+            "codigo": gerar_codigo(clientes),
+            "nome": cliente["nome"],
+            "telefone": cliente["telefone"],
+            "cpf": cliente["cpf"]
+        }
+        clientes.append(novo_cliente)
+
+    for veiculo in dados.get("veiculos", []):
+        novo_veiculo = {
+            "codigo": gerar_codigo(veiculos),
+            "codigo_cliente": int(veiculo["codigo_cliente"]),
+            "marca": veiculo["marca"],
+            "modelo": veiculo["modelo"],
+            "ano": int(veiculo["ano"]),
+            "placa": str(veiculo["placa"]).upper().replace("-", "").replace(" ", "")
+        }
+        veiculos.append(novo_veiculo)
+
+    for servico in dados.get("servicos", []):
+        novo_servico = {
+            "codigo": gerar_codigo(servicos),
+            "codigo_veiculo": int(servico["codigo_veiculo"]),
+            "placa": str(servico["placa"]).upper().replace("-", "").replace(" ", ""),
+            "descricao": servico["descricao"],
+            "valor": float(servico["valor"]),
+            "data_entrada": servico.get("data_entrada") or datetime.now().strftime("%d/%m/%Y %H:%M"),
+            "data_conclusao": servico.get("data_conclusao"),
+            "status": servico.get("status", "Em andamento")
+        }
+        servicos.append(novo_servico)
+
+    print("Dados importados do JSON com sucesso!")
+
+
+def _importar_csv(caminho, tipo_dado):
+    with open(caminho, "r", encoding="utf-8", newline="") as arquivo:
+        leitor = csv.DictReader(arquivo)
+
+        if leitor.fieldnames is None:
+            print("Arquivo CSV vazio ou inválido!")
+            return
+
+        for linha in leitor:
+            if tipo_dado == "clientes":
+                cliente = {
+                    "codigo": gerar_codigo(clientes),
+                    "nome": linha["nome"].strip(),
+                    "telefone": linha["telefone"].strip(),
+                    "cpf": linha["cpf"].strip()
+                }
+                clientes.append(cliente)
+
+            elif tipo_dado == "veiculos":
+                veiculo = {
+                    "codigo": gerar_codigo(veiculos),
+                    "codigo_cliente": int(linha["codigo_cliente"]),
+                    "marca": linha["marca"].strip(),
+                    "modelo": linha["modelo"].strip(),
+                    "ano": int(linha["ano"]),
+                    "placa": linha["placa"].upper().replace("-", "").replace(" ", "")
+                }
+                veiculos.append(veiculo)
+
+            elif tipo_dado == "servicos":
+                data_conclusao = linha.get("data_conclusao", "").strip()
+                servico = {
+                    "codigo": gerar_codigo(servicos),
+                    "codigo_veiculo": int(linha["codigo_veiculo"]),
+                    "placa": linha["placa"].upper().replace("-", "").replace(" ", ""),
+                    "descricao": linha["descricao"].strip(),
+                    "valor": float(str(linha["valor"]).replace(",", ".")),
+                    "data_entrada": linha.get("data_entrada") or datetime.now().strftime("%d/%m/%Y %H:%M"),
+                    "data_conclusao": data_conclusao if data_conclusao else None,
+                    "status": linha.get("status") or "Em andamento"
+                }
+                servicos.append(servico)
+
+    print(f"Dados de {tipo_dado} importados do CSV com sucesso!")
+
+
+def importar_dados():
+    print("\n---- IMPORTAR DADOS (JSON / CSV) ----")
+    caminho = ler_texto("Caminho ou nome do arquivo (.json ou .csv): ")
+
+    if not os.path.exists(caminho):
+        print("Arquivo não encontrado!")
+        return
+
+    extensao = os.path.splitext(caminho)[1].lower()
+
+    try:
+        if extensao == ".json":
+            _importar_json(caminho)
+        elif extensao == ".csv":
+            print("Qual cadastro este CSV contém?")
+            print("1 - Clientes")
+            print("2 - Veículos")
+            print("3 - Serviços")
+
+            while True:
+                tipo = ler_inteiro("Escolha o tipo: ")
+                if tipo == 1:
+                    _importar_csv(caminho, "clientes")
+                    break
+                elif tipo == 2:
+                    _importar_csv(caminho, "veiculos")
+                    break
+                elif tipo == 3:
+                    _importar_csv(caminho, "servicos")
+                    break
+                print("Opção inválida! Escolha 1, 2 ou 3.")
+        else:
+            print("Formato não suportado! Use um arquivo .json ou .csv.")
+    except (KeyError, ValueError, json.JSONDecodeError, csv.Error, OSError) as erro:
+        print(f"Erro ao importar arquivo: {erro}")
+
+
+def exportacao_importacao():
+    while True:
+        print("\n---- EXPORTAÇÃO E IMPORTAÇÃO ----")
+        print("1 - Exportar cadastros e serviços (JSON)")
+        print("2 - Importar cadastros/serviços (JSON ou CSV)")
+        print("0 - Voltar")
+
+        opcao = ler_inteiro("Escolha uma opção: ")
+
+        if opcao == 1:
+            exportar_dados_json()
+        elif opcao == 2:
+            importar_dados()
+        elif opcao == 0:
+            break
+        else:
+            print("Opção inválida!")
+def main():
+    while True:
+        print("\n=====OFICINA MECANICA=====")
+        print("1-Cadastro de cliente")
+        print("2-Cadastro de veículo")
+        print("3-Registrar Serviço")
+        print("4-Listar Veículos")
+        print("5-Consultar Serviços")
+        print("6-Finalizar Serviço")
+        print("7-Faturamento")
+        print("9-Exportação e Importação")
+        print("0-Sair do Programa!")
+
+        try:
+            opcao = int(input("Escolha uma opção:"))
+
+            if opcao == 1:
+                cadastrar_cliente()
+            elif opcao == 2:
+                cadastrar_veiculo()
+            elif opcao == 3:
+                registrar_servico()
+            elif opcao == 4:
+                listar_veiculos()
+            elif opcao == 5:
+                consultar_servicos()
+            elif opcao == 6:
+                finalizar_servico()
+            elif opcao == 7:
+                faturamento()
+            elif opcao == 9:
+                exportacao_importacao()
+            elif opcao == 0:
+                print("Saindo do programa!")
+                break
+            else:
+                print("Opção inválida")
+        except ValueError:
+            print("Digite uma opção valida:")
 
