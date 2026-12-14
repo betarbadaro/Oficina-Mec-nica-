@@ -609,7 +609,11 @@ def exportacao_importacao():
         else:
             print("Opção inválida!")
 
-# Menu
+
+# ==========================================
+# MENU PRINCIPAL E INICIALIZAÇÃO
+# ==========================================
+
 def main():
     while True:
         print("\n===== OFICINA MECÂNICA =====")
